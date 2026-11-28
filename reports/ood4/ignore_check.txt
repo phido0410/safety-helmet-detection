@@ -1,0 +1,4 @@
+Kiểm tra 54 vùng bỏ qua của OOD-4 (phiếu data/ood4/review/ignore_check.jpg, số thứ tự theo reports/ood4/ignore.csv trước khi sửa)
+Sinh viên xem cả 54 vùng ngày 2026-11-07, sau khi đã biết kết quả đánh giá trên OOD-4.
+49 vùng đúng: ca khó, bị che khuất, không rõ đối tượng.
+5 vùng sai, là người thấy rõ, chuyển thành nhãn thường: 27 (không đội, đầu trần), 30, 32, 34, 52 (có đội mũ bảo hộ); lớp của từng người do AI đọc lại từ ảnh.

@@ -254,7 +254,7 @@ news_8ffcc791e138.jpg,2,,,,,pnh,cán bộ đầu trần chỉ tay,đầu trần
 news_8ffcc791e138.jpg,3,,,,,pwh,mũ trắng,
 news_8ffcc791e138.jpg,4,,,,,pwh,mũ trắng,
 news_8ffcc791e138.jpg,5,,,,,pwh,mũ trắng,
-news_8ffcc791e138.jpg,6,,,,,ignore,"người áo xám phía sau, đầu trần [rà soát 2026-11-04: pnh → ignore: phía sau ở mép, chỉ thấy phần trên > 40%]",
+news_8ffcc791e138.jpg,6,,,,,pnh,"người áo xám phía sau, đầu trần [rà soát 2026-11-04: pnh → ignore: phía sau ở mép, chỉ thấy phần trên > 40%] [anh kiểm tra 2026-11-07: vùng bỏ qua sai, người áo xám đầu trần, thấy rõ gần cả người]",đầu trần
 news_8ffcc791e138.jpg,7,,,,,ignore,"người phía sau khung 1, đầu trần (không chắc) [rà soát 2026-11-04: pnh → ignore: phía sau, bị người khác che > 40%]",
 news_8ffcc791e138.jpg,8,,,,,ignore,người bị che gần hết sau khung 4 [rà soát 2026-11-04: drop → ignore: drop cũ: người bị che gần hết sau khung 4],
 news_91b73d292cfd.jpg,0,,,,,pnh,cán bộ đầu trần (trao quà ngoài công trường),đầu trần
@@ -265,11 +265,11 @@ news_91b73d292cfd.jpg,4,,,,,pwh,"công nhân áo gile xanh, mũ trắng",
 news_91b73d292cfd.jpg,5,,,,,pnh,"cán bộ cầm hộp quà, đầu trần",đầu trần
 news_91b73d292cfd.jpg,6,,,,,pnh,cán bộ nữ đầu trần,đầu trần
 news_91b73d292cfd.jpg,7,,,,,pwh,"người áo xanh nhạt, mũ trắng (không chắc)",
-news_91b73d292cfd.jpg,8,,,,,ignore,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: hàng sau, thân bị che > 40%]",
+news_91b73d292cfd.jpg,8,,,,,pwh,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: hàng sau, thân bị che > 40%] [anh kiểm tra 2026-11-07: vùng bỏ qua sai, người mũ vàng hàng sau, thấy rõ từ đầu xuống chân]",
 news_91b73d292cfd.jpg,9,,,,,ignore,"người đội mũ kê-pi phía sau (không chắc) [rà soát 2026-11-04: pnh → ignore: hàng sau, thân bị che > 40%]",
 news_91b73d292cfd.jpg,10,,,,,drop,mép ảnh,
 news_91b73d292cfd.jpg,11,,,,,pwh,"mép phải, mũ trắng",
-news_91b73d292cfd.jpg,12,,,,,ignore,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: hàng sau, thân bị che > 40%]",
+news_91b73d292cfd.jpg,12,,,,,pwh,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: hàng sau, thân bị che > 40%] [anh kiểm tra 2026-11-07: vùng bỏ qua sai, người mũ vàng hàng sau, thấy rõ đầu và mũ]",
 news_91b73d292cfd.jpg,13,,,,,ignore,"mũ cam phía sau, bị che (không chắc) [rà soát 2026-11-04: pwh → ignore: hàng sau, bị che > 40%]",
 news_91b73d292cfd.jpg,14,,,,,drop,mép ảnh,
 news_92a6d571346d.jpg,0,,,,,pnh,mũ vải vành rộng,mũ vải
@@ -279,7 +279,7 @@ news_939e3895fce8.jpg,1,,,,,pwh,mũ vàng,
 news_939e3895fce8.jpg,2,,,,,pwh,mũ vàng,
 news_939e3895fce8.jpg,3,,,,,pwh,mũ vàng,
 news_939e3895fce8.jpg,4,,,,,pwh,"mũ vàng, khăn che mặt",
-news_939e3895fce8.jpg,5,,,,,ignore,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: phía sau, thân bị che > 40%]",
+news_939e3895fce8.jpg,5,,,,,pwh,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: phía sau, thân bị che > 40%] [anh kiểm tra 2026-11-07: vùng bỏ qua sai, người áo xanh mũ vàng, thấy rõ cả người]",
 news_96b72d15a495.jpg,0,,,,,pwh,mũ trắng,
 news_96b72d15a495.jpg,1,,,,,pwh,"mũ vàng, quay lưng",
 news_96b72d15a495.jpg,2,,,,,pwh,mũ xanh lá,
@@ -424,7 +424,7 @@ news_e8d62b16f936.jpg,15,,,,,ignore,"mũ vàng phía sau, bị che (không chắ
 news_eb2f04def071.jpg,0,,,,,pwh,thợ hàn mũ đỏ,
 news_f577c2493de6.jpg,0,,,,,pwh,mũ trắng,
 news_f577c2493de6.jpg,1,,,,,pwh,mũ vàng,
-news_f577c2493de6.jpg,2,,,,,ignore,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: phía sau, thân dưới bị người phía trước che > 40%]",
+news_f577c2493de6.jpg,2,,,,,pwh,"mũ vàng phía sau [rà soát 2026-11-04: pwh → ignore: phía sau, thân dưới bị người phía trước che > 40%] [anh kiểm tra 2026-11-07: vùng bỏ qua sai, người mũ vàng phía sau, thấy rõ đầu và thân trên]",
 news_f577c2493de6.jpg,3,,,,,ignore,người phía sau chỉ thấy mũ vàng (không chắc) [rà soát 2026-11-04: pwh → ignore: chỉ thấy mũ > 40%],
 news_f577c2493de6.jpg,4,,,,,drop,trùng khung 2,
 news_f8501ac223f5.jpg,0,,,,,pnh,"thợ sơn trên giàn nhà dân, khăn đỏ trùm đầu (không chắc)",mũ khác

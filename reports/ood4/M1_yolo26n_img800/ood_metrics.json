@@ -5,30 +5,31 @@
     "data/ood4/ood.yaml"
   ],
   "images": 105,
-  "ignore": 54,
+  "ignore": 49,
+  "bootstrap": {},
   "ap50": {
-    "person_with_helmet": 0.6643125323213718,
-    "person_no_helmet": 0.37767207746736453
+    "person_with_helmet": 0.6632294580642701,
+    "person_no_helmet": 0.38314632463910786
   },
   "boxes": {
-    "person_with_helmet": 172,
-    "person_no_helmet": 138
+    "person_with_helmet": 176,
+    "person_no_helmet": 139
   },
-  "map50_ood": 0.5209923048943681,
+  "map50_ood": 0.523187891351689,
   "map50_test": 0.9092,
-  "gap": 0.3882076951056319,
-  "recall_pri": 0.2536231884057971,
+  "gap": 0.38601210864831104,
+  "recall_pri": 0.2589928057553957,
   "recall_pri_ci95": [
-    0.18838329918622307,
-    0.3322086851117544
+    0.19333979937862644,
+    0.3376091678690101
   ],
-  "precision_pri": 0.6860587911100773,
+  "precision_pri": 0.6920941831314669,
   "by_group": {
     "person_with_helmet": {
       "(mũ bảo hộ)": {
-        "person_with_helmet": 152,
+        "person_with_helmet": 155,
         "person_no_helmet": 1,
-        "bỏ sót": 19
+        "bỏ sót": 20
       }
     },
     "person_no_helmet": {
@@ -59,7 +60,7 @@
       },
       "đầu trần": {
         "person_with_helmet": 3,
-        "person_no_helmet": 15,
+        "person_no_helmet": 16,
         "bỏ sót": 1
       }
     }
@@ -74,15 +75,15 @@
       "40–80": {
         "person_with_helmet": 20,
         "person_no_helmet": 0,
-        "bỏ sót": 7
+        "bỏ sót": 8
       },
       "80–160": {
-        "person_with_helmet": 25,
+        "person_with_helmet": 26,
         "person_no_helmet": 0,
         "bỏ sót": 4
       },
       "≥ 160": {
-        "person_with_helmet": 106,
+        "person_with_helmet": 108,
         "person_no_helmet": 0,
         "bỏ sót": 5
       }
@@ -100,7 +101,7 @@
       },
       "80–160": {
         "person_with_helmet": 23,
-        "person_no_helmet": 11,
+        "person_no_helmet": 12,
         "bỏ sót": 4
       },
       "≥ 160": {

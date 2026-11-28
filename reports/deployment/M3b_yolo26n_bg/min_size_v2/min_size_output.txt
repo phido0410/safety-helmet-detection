@@ -20,5 +20,5 @@ val SHEL5K + val SH17 + val Open Images: 2532 người vi phạm (nhãn), 2601 d
                người ≥ 80 px: Recall 0.840 (68/81, KTC 95% 0.745–0.904), Precision 0.596 (68/114, KTC 95% 0.505–0.682); người vi phạm < 80 px bị bỏ qua: 13/94 (14%)
   OOD-3        mọi người: Recall 0.595 (100/168, KTC 95% 0.520–0.667), Precision 0.637 (100/157, KTC 95% 0.559–0.708)
                người ≥ 80 px: Recall 0.919 (79/86, KTC 95% 0.841–0.960), Precision 0.701 (82/117, KTC 95% 0.613–0.776); người vi phạm < 80 px bị bỏ qua: 82/168 (49%)
-  OOD-4        mọi người: Recall 0.819 (113/138, KTC 95% 0.746–0.874), Precision 0.753 (113/150, KTC 95% 0.679–0.815)
-               người ≥ 80 px: Recall 0.871 (88/101, KTC 95% 0.792–0.923), Precision 0.822 (88/107, KTC 95% 0.739–0.883); người vi phạm < 80 px bị bỏ qua: 37/138 (27%)
+  OOD-4        mọi người: Recall 0.820 (114/139, KTC 95% 0.748–0.875), Precision 0.750 (114/152, KTC 95% 0.676–0.812)
+               người ≥ 80 px: Recall 0.873 (89/102, KTC 95% 0.794–0.924), Precision 0.824 (89/108, KTC 95% 0.742–0.884); người vi phạm < 80 px bị bỏ qua: 37/139 (27%)

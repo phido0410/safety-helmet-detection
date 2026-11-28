@@ -5,46 +5,46 @@
     "data/ood4/ood.yaml"
   ],
   "images": 105,
-  "ignore": 54,
+  "ignore": 49,
   "bootstrap": {
     "n": 1000,
     "ood_ci95": [
-      0.7615522143330181,
-      0.8834593736475511
+      0.761800043121844,
+      0.8828841864170022
     ],
     "test_ci95": [
       0.8861422304346488,
       0.9206027626549911
     ],
     "gap_ci95": [
-      0.020070473982274618,
-      0.14529585324041513
+      0.021817070062889354,
+      0.14515955533174857
     ],
-    "p_gap_le_max": 0.983
+    "p_gap_le_max": 0.981
   },
   "ap50": {
-    "person_with_helmet": 0.8340491321972973,
-    "person_no_helmet": 0.8129847995651251
+    "person_with_helmet": 0.8337754941794746,
+    "person_no_helmet": 0.812708372802172
   },
   "boxes": {
-    "person_with_helmet": 172,
-    "person_no_helmet": 138
+    "person_with_helmet": 176,
+    "person_no_helmet": 139
   },
-  "map50_ood": 0.8235169658812111,
+  "map50_ood": 0.8232419334908233,
   "map50_test": 0.9051750000000001,
-  "gap": 0.08165803411878891,
-  "recall_pri": 0.8405797101449275,
+  "gap": 0.08193306650917676,
+  "recall_pri": 0.841726618705036,
   "recall_pri_ci95": [
-    0.7704092244135041,
-    0.8923018561157623
+    0.7719772985054888,
+    0.8930950613672654
   ],
-  "precision_pri": 0.6905973695681447,
+  "precision_pri": 0.6883546505126962,
   "by_group": {
     "person_with_helmet": {
       "(mũ bảo hộ)": {
-        "person_with_helmet": 123,
-        "person_no_helmet": 28,
-        "bỏ sót": 21
+        "person_with_helmet": 125,
+        "person_no_helmet": 29,
+        "bỏ sót": 22
       }
     },
     "person_no_helmet": {
@@ -75,7 +75,7 @@
       },
       "đầu trần": {
         "person_with_helmet": 0,
-        "person_no_helmet": 18,
+        "person_no_helmet": 19,
         "bỏ sót": 1
       }
     }
@@ -90,15 +90,15 @@
       "40–80": {
         "person_with_helmet": 11,
         "person_no_helmet": 5,
-        "bỏ sót": 11
+        "bỏ sót": 12
       },
       "80–160": {
         "person_with_helmet": 19,
-        "person_no_helmet": 5,
+        "person_no_helmet": 6,
         "bỏ sót": 5
       },
       "≥ 160": {
-        "person_with_helmet": 92,
+        "person_with_helmet": 94,
         "person_no_helmet": 15,
         "bỏ sót": 4
       }
@@ -116,7 +116,7 @@
       },
       "80–160": {
         "person_with_helmet": 2,
-        "person_no_helmet": 33,
+        "person_no_helmet": 34,
         "bỏ sót": 3
       },
       "≥ 160": {
