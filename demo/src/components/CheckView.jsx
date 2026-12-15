@@ -404,7 +404,7 @@ function LiveMode({ model, onSaved, chrome, active }) {
       metrics={cam === "on" && a.live.t ? metricsOf(a.live.people, a.live.took, a.live.turn) : null}
       hint={cam === "error" ? error : cam === "off" ? (chrome.wide ? "Bấm Mở camera để bắt đầu" : "Bấm nút đỏ để mở camera") : null}
       media={{ width: a.dims?.width ?? 9, height: a.dims?.height ?? 16,
-        node: <video ref={a.video} playsInline muted autoPlay onLoadedMetadata={a.fit} onResize={a.fit} /> }}
+        node: <video ref={a.video} className="camfeed" playsInline muted autoPlay onLoadedMetadata={a.fit} onResize={a.fit} /> }}
       secondary={{ icon: "flip", label: "Đổi camera trước / sau", onPress: flip }}
       cropSrc={cam === "on" && a.frame.current ? { canvas: a.frame.current, t: a.live.t } : null}
       stats={[...baseStats(model), ["Xử lý một khung", ms(a.live.took)], ["Tốc độ", fps(a.live.fps)], ["Xoay khung theo hướng cầm máy", `${a.live.rot ?? 0}°`],
