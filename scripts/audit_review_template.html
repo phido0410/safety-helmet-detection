@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kiểm định nhãn SHEL5K</title>
+<title>Kiểm định nhãn SHEL5K và tập ngoài miền</title>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --line: #d9dde5;
@@ -15,7 +15,17 @@
   header h1 { font-size: 16px; margin: 0 12px 0 0; }
   .tabs button { border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; cursor: pointer; }
   .tabs button:first-child { border-radius: 6px 0 0 6px; }
-  .tabs button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .tabs button:last-child { border-radius: 0 6px 6px 0; }
+  .tabs button + button { border-left: 0; }
+  #source { font: inherit; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  body.ood .shel-only, body:not(.ood) .ood-only { display: none !important; }
+  .bx { display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 5px 0; border-top: 1px dashed var(--line); }
+  .bx:first-child { border-top: 0; }
+  .bx small { color: var(--muted); display: block; }
+  .card p { margin: 0 0 8px; }
+  .card ul { padding-left: 18px; margin: 4px 0 8px; }
+  .card a { color: var(--accent); }
+  .fix { color: var(--warn); }
   .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .progress { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 8px; color: var(--muted); }
   .bar { flex: 1; height: 8px; background: #e6e9ef; border-radius: 4px; overflow: hidden; }
@@ -66,11 +76,12 @@
 <body>
 <header>
   <h1>Kiểm định nhãn SHEL5K</h1>
-  <div class="tabs"><button data-set="random" class="active">Mẫu ngẫu nhiên</button><button data-set="targeted">Kiểm tra riêng</button></div>
-  <div class="progress"><span id="progText"></span><div class="bar"><div id="progBar"></div></div></div>
-  <button class="btn" id="nextTodo">Ảnh chưa xem tiếp theo</button>
-  <button class="btn" id="importBtn">Nhập CSV</button>
-  <button class="btn primary" id="exportBtn">Xuất CSV</button>
+  <select id="source" aria-label="Nguồn dữ liệu" hidden></select>
+  <div class="tabs" id="tabs"></div>
+  <div class="progress shel-only"><span id="progText"></span><div class="bar"><div id="progBar"></div></div></div>
+  <button class="btn shel-only" id="nextTodo">Ảnh chưa xem tiếp theo</button>
+  <button class="btn shel-only" id="importBtn">Nhập CSV</button>
+  <button class="btn primary shel-only" id="exportBtn">Xuất CSV</button>
   <input type="file" id="importFile" accept=".csv" hidden>
 </header>
 <main>
@@ -82,20 +93,28 @@
       <label style="margin-left:auto">Phóng to
         <select id="zoom"><option value="1.5">1,5×</option><option value="2" selected>2×</option><option value="2.5">2,5×</option></select>
       </label>
-      <label><input type="checkbox" id="showNums" checked> Số hộp</label>
+      <label class="shel-only"><input type="checkbox" id="showNums" checked> Số hộp</label>
     </div>
     <div class="reason" id="reason"></div>
     <div class="legend" id="legend"></div>
     <canvas id="cv"></canvas>
   </section>
   <aside>
-    <div class="card">
+    <div class="card ood-only">
+      <h2>Ảnh này</h2>
+      <div id="oodImg"></div>
+    </div>
+    <div class="card ood-only">
+      <h2>Hộp đã gán (số như trên phiếu kiểm tra)</h2>
+      <div id="oodBoxes"></div>
+    </div>
+    <div class="card shel-only">
       <h2>Lỗi trong ảnh (đếm theo hộp)</h2>
       <div id="counters"></div>
       <div class="row"><span>Ảnh có vùng phản chiếu gương</span><input type="checkbox" id="mirror"></div>
       <textarea id="note" placeholder="Ghi chú: trường hợp không chắc chắn, mô tả lỗi…"></textarea>
     </div>
-    <div class="card">
+    <div class="card shel-only">
       <h2>Gợi ý của YOLO (khung nét đứt)</h2>
       <div id="flags"></div>
     </div>
@@ -103,7 +122,19 @@
       <button class="btn" id="prev">← Trước</button>
       <button class="btn primary" id="next">Đã xem, tiếp →</button>
     </div>
-    <div class="card">
+    <div class="card ood-only">
+      <details open>
+        <summary>Cách kiểm định tập này</summary>
+        <div id="oodHow"></div>
+      </details>
+    </div>
+    <div class="card ood-only">
+      <details>
+        <summary>Hướng dẫn gán nhãn ngoài miền</summary>
+        <div id="oodGuide"></div>
+      </details>
+    </div>
+    <div class="card shel-only">
       <details>
         <summary>Tiêu chí tóm tắt</summary>
         <p class="crit-title">Sáu lớp cần kiểm tra</p>
@@ -149,23 +180,50 @@ const FIELDS = [
   ["mirror_labeled", "Có nhãn trong vùng phản chiếu", "không tính là Hộp thừa"],
 ];
 const FLAG_OPTIONS = [["", "— chưa xét —"], ["yes", "Đúng là thiếu nhãn"], ["no", "Không phải lỗi"], ["mirror", "Trong vùng phản chiếu"]];
+// Tập ngoài miền (scripts/build_review_page.py): chỉ xem, không ghi vào localStorage hay CSV kiểm định SHEL5K
+const OOD = DATA && DATA.ood;
+const TABS = {
+  shel: [["random", "Mẫu ngẫu nhiên"], ["targeted", "Kiểm tra riêng"]],
+  ood: [["random", "Mẫu ngẫu nhiên đã kiểm tra"], ["unsure", "Hộp \u201ckhông chắc\u201d đã kiểm tra"], ["all", "Tất cả ảnh"]],
+};
+const PART = { random: "mẫu ngẫu nhiên", unsure: "có hộp \u201ckhông chắc\u201d" };
+const OOD_LAYERS = [["pwh", `background:${COLORS[3]}`, "có đội mũ bảo hộ"], ["pnh", `background:${COLORS[4]}`, "không đội mũ bảo hộ"],
+  ["ignore", "border:2px dashed #9a9a9a", "vùng bỏ qua"], ["props", "border:2px dashed #333", "khung YOLO26l đề xuất"]];
+const DECISION = { pwh: "gán có đội", pnh: "gán không đội", drop: "bỏ", ignore: "vùng bỏ qua", "": "—" };
+const oodHidden = new Set(["props"]);
+const h = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const letter = (k) => (k < 26 ? String.fromCharCode(65 + k) : `Z${k - 25}`);
 
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { store = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
 let currentSet = "random";
+let source = "SHEL5K";
+const isOOD = () => source !== "SHEL5K";
 let idx = 0;
 const hidden = new Set();
 const img = new Image();
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 
-const items = () => DATA.items.filter((it) => it.set === currentSet);
+const items = () => (!isOOD() ? DATA.items.filter((it) => it.set === currentSet)
+  : currentSet === "all" ? OOD.items.filter((it) => it.set === source)
+  : OOD.items.filter((it) => it.set === source && it.check?.part === currentSet)
+      .sort((a, b) => a.step - b.step || a.check.no - b.check.no));
 const rec = (stem) => (store[stem] ??= { reviewed: false, mirror: false, note: "", flags: {} });
 
 function buildLegend() {
   const el = document.getElementById("legend");
   el.innerHTML = "";
+  if (isOOD()) {
+    OOD_LAYERS.forEach(([key, color, name]) => {
+      const lab = document.createElement("label");
+      lab.innerHTML = `<input type="checkbox" ${oodHidden.has(key) ? "" : "checked"}><span class="sw" style="${color}"></span>${name}`;
+      lab.querySelector("input").onchange = (e) => { e.target.checked ? oodHidden.delete(key) : oodHidden.add(key); draw(); };
+      el.appendChild(lab);
+    });
+    return;
+  }
   DATA.meta.classes.forEach((c, i) => {
     const lab = document.createElement("label");
     lab.innerHTML = `<input type="checkbox" ${hidden.has(i) ? "" : "checked"}><span class="sw" style="background:${COLORS[i]}"></span>${i} ${c}`;
@@ -177,10 +235,12 @@ function buildLegend() {
 function draw() {
   const it = items()[idx];
   if (!it || !img.complete || !img.naturalWidth) return;
-  const z = parseFloat(document.getElementById("zoom").value);
+  // ảnh ngoài miền to nhỏ khác nhau: 2× = rộng 900 px; SHEL5K 416 px giữ như cũ
+  const z = parseFloat(document.getElementById("zoom").value) * (isOOD() ? 450 / img.naturalWidth : 1);
   const W = img.naturalWidth * z, H = img.naturalHeight * z;
   cv.width = W; cv.height = H;
   ctx.drawImage(img, 0, 0, W, H);
+  if (isOOD()) return drawOOD(it, W, H);
   const nums = document.getElementById("showNums").checked;
   ctx.font = "bold 12px sans-serif";
   it.labels.forEach(([c, x1, y1, x2, y2], k) => {
@@ -204,6 +264,85 @@ function draw() {
     ctx.fillStyle = "#000"; ctx.fillText(L, x2 * W - 15, y1 * H + 16);
     ctx.font = "bold 12px sans-serif";
   });
+}
+
+function drawOOD(it, W, H) {
+  const rect = ([x1, y1, x2, y2]) => [x1 * W, y1 * H, (x2 - x1) * W, (y2 - y1) * H];
+  const tag = (t, x, y, bg, fg) => {
+    ctx.font = "bold 13px sans-serif";
+    const tw = ctx.measureText(t).width + 8;
+    ctx.fillStyle = bg; ctx.fillRect(x, y, tw, 17);
+    ctx.fillStyle = fg; ctx.fillText(t, x + 4, y + 13);
+  };
+  if (!oodHidden.has("ignore")) it.ignore.forEach((b) => {
+    ctx.setLineDash([6, 4]); ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.strokeRect(...rect(b));
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#bdbdbd"; ctx.strokeRect(...rect(b));
+  });
+  if (!oodHidden.has("props")) it.proposals.forEach((b, k) => {
+    ctx.setLineDash([8, 5]); ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.strokeRect(...rect(b));
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.strokeRect(...rect(b));
+    ctx.setLineDash([]);
+    tag(letter(k), b[2] * W - 20, b[1] * H, "#fff", "#000");
+  });
+  ctx.setLineDash([]);
+  it.labels.forEach(([c, ...b], k) => {
+    if (oodHidden.has(c === 3 ? "pwh" : "pnh")) return;
+    ctx.lineWidth = 3; ctx.strokeStyle = COLORS[c]; ctx.strokeRect(...rect(b.slice(0, 4)));
+    tag(String(k), b[0] * W, b[1] * H, COLORS[c], "#fff");
+  });
+}
+
+function sourceLine(s) {
+  const page = /^https?:/.test(s.title) ? `<a href="${h(s.title)}" target="_blank" rel="noopener">bài báo gốc</a>`
+    : `<a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.title)}</a>`;
+  return `${h(s.site)} · ${page}${s.author ? ` · tác giả ${h(s.author)}` : ""}<br><small class="muted">${h(s.license)}</small>`;
+}
+
+function renderOOD(list, it) {
+  const set = OOD.sets.find((x) => x.id === source), c = it.check;
+  const batch = set.batches.length > 1 ? `đợt ${it.step}, ` : "";
+  document.getElementById("name").textContent = `${idx + 1}/${list.length} · ${it.file}`;
+  const st = document.getElementById("status");
+  st.textContent = c ? `Sinh viên đã kiểm tra (${PART[c.part]}, ${batch}phiếu số ${c.no})` : "Không nằm trong phiếu kiểm tra";
+  st.className = "status" + (c ? " done" : "");
+  const n3 = it.labels.filter((l) => l[0] === 3).length;
+  document.getElementById("counts").textContent = `${n3} có đội · ${it.labels.length - n3} không đội · ${it.ignore.length} vùng bỏ qua`;
+  document.getElementById("reason").textContent = c?.fix ? `Sinh viên đã sửa ảnh này (${c.fix[0]}): ${c.fix[1]}. Nhãn đang hiện là sau khi sửa.` : "";
+  document.getElementById("oodImg").innerHTML = `<p>${sourceLine(it.source)}</p>
+    <p class="muted">${c ? `Có trên phiếu kiểm tra ${h(it.batch)} số ${c.no} (${PART[c.part]}).` : "Ảnh này không nằm trong phiếu kiểm tra; nhãn chỉ do AI gán theo hướng dẫn."}</p>`;
+  const boxes = it.labels.map(([cls, , , , , note, headwear, origin], k) => `<div class="bx"><b style="color:${COLORS[cls]}">${k}</b><div>
+      ${cls === 3 ? "Có đội mũ bảo hộ" : `Không đội${headwear ? ` (${h(headwear)})` : ""}`} <span class="muted">· ${h(origin)}</span>
+      ${note && note !== headwear ? `<small>${h(note)}</small>` : ""}</div></div>`);
+  const ign = it.ignore.map(([, , , , note], k) => `<div class="bx"><b class="muted">–</b><div>Vùng bỏ qua ${k + 1}
+      ${note ? `<small>${h(note)}</small>` : ""}</div></div>`);
+  const props = it.proposals.map(([, , , , conf, cls, note], k) => `<li><b>${letter(k)}</b> (tin cậy ${conf.toFixed(2)}): ${DECISION[cls] ?? h(cls)}${note ? ` · <span class="muted">${h(note)}</span>` : ""}</li>`);
+  document.getElementById("oodBoxes").innerHTML = (boxes.concat(ign).join("") || '<span class="muted">Không có hộp.</span>')
+    + `<details style="margin-top:8px"><summary>Quyết định của AI cho ${it.proposals.length} khung YOLO26l đề xuất</summary>
+      <ul>${props.join("") || "<li class=\"muted\">Không có khung đề xuất.</li>"}</ul></details>`;
+  document.getElementById("next").textContent = "Tiếp →";
+  img.onload = draw;
+  img.src = `${it.dir}/${it.file}`;
+}
+
+function renderHow() {
+  const s = OOD.sets.find((x) => x.id === source);
+  const src = Object.entries(s.sources).filter(([, n]) => n).map(([k, n]) => `${n} ${k.charAt(0).toLowerCase() + k.slice(1)}`).join(", ");
+  const fixes = s.fixes.map((f) => `<li class="fix">${s.batches.length > 1 ? `${h(f.batch)} ` : ""}phiếu số ${f.no} (${h(f.kind)}): ${h(f.note)}</li>`).join("");
+  document.getElementById("oodHow").innerHTML = `
+    <p><b>${h(s.id)}</b>: ${h(s.role)}</p>
+    <p><b>Ảnh:</b> ${s.images} ảnh (${src}). Ảnh không phải công trường hoặc không còn người gán được đã bị loại.</p>
+    <p><b>Gán nhãn:</b> YOLO26l (COCO) chỉ đề xuất khung người. Claude (AI) quyết định từng khung theo hướng dẫn bên dưới
+      (gán có đội / không đội, bỏ, hoặc vùng bỏ qua), sửa khung lệch, thêm người bị sót và ghi "không chắc" ở hộp khó.
+      Kết quả: ${s.pwh} người có đội, ${s.pnh} người không đội, ${s.ignore} vùng bỏ qua.</p>
+    <p><b>Sinh viên kiểm tra:</b> ${s.checked} ảnh trên phiếu = ${s.checked - s.random} ảnh có hộp "không chắc" + ${s.random}
+      ảnh chọn ngẫu nhiên (seed 42) trong số ảnh còn lại. ${s.fixes.length ? `Sửa ${s.fixes.length} ảnh:` : "Không phải sửa ảnh nào."}</p>
+    ${fixes ? `<ul>${fixes}</ul>` : ""}
+    ${(s.extra || []).map((l) => `<p>${h(l)}</p>`).join("")}
+    <p class="muted"><b>Cả bốn tập</b> (scripts/summarize_label_checks.py):</p>
+    <ul class="muted">${OOD.summary.map((l) => `<li>${h(l.trim())}</li>`).join("")}</ul>
+    <p class="muted">Phần ngẫu nhiên chỉ lấy trong các ảnh không có hộp "không chắc", nên là ước lượng cho nhóm ảnh đó.
+      Mỗi quy tắc mới rút ra khi kiểm tra được ghi vào hướng dẫn và áp lại cho các tập trước. Ảnh ngoài miền chỉ dùng để đánh
+      giá, không bao giờ đưa vào huấn luyện.</p>`;
 }
 
 function renderCounters(r) {
@@ -243,6 +382,8 @@ function renderFlags(it, r) {
 function render() {
   const list = items();
   idx = Math.max(0, Math.min(idx, list.length - 1));
+  if (isOOD()) return renderOOD(list, list[idx]);
+  document.getElementById("next").textContent = "Đã xem, tiếp →";
   const it = list[idx], r = rec(it.stem);
   document.getElementById("name").textContent = `${idx + 1}/${list.length} · ${it.stem}`;
   const st = document.getElementById("status");
@@ -263,15 +404,31 @@ function render() {
 }
 
 function go(delta, markReviewed) {
-  if (markReviewed) { rec(items()[idx].stem).reviewed = true; save(); }
+  if (markReviewed && !isOOD()) { rec(items()[idx].stem).reviewed = true; save(); }
   idx = Math.max(0, Math.min(idx + delta, items().length - 1));
   render();
 }
 
-document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
-  currentSet = b.dataset.set; idx = 0; render();
-});
+function buildTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  TABS[isOOD() ? "ood" : "shel"].forEach(([set, label]) => {
+    const b = document.createElement("button");
+    b.dataset.set = set; b.textContent = label; b.classList.toggle("active", set === currentSet);
+    b.onclick = () => {
+      el.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+      currentSet = set; idx = 0; render();
+    };
+    el.appendChild(b);
+  });
+}
+img.onerror = () => {
+  cv.width = 900; cv.height = 90;
+  ctx.fillStyle = "#111"; ctx.fillRect(0, 0, 900, 90);
+  ctx.fillStyle = "#fff"; ctx.font = "15px sans-serif";
+  ctx.fillText(`Không mở được ${decodeURIComponent(img.src.split("/").slice(-3).join("/"))}`, 16, 38);
+  ctx.fillText("Ảnh lấy từ mạng chỉ có trên máy của sinh viên, không có trong repo.", 16, 62);
+};
 document.getElementById("prev").onclick = () => go(-1, false);
 document.getElementById("next").onclick = () => go(1, true);
 document.getElementById("zoom").onchange = draw;
@@ -347,6 +504,24 @@ document.getElementById("importFile").onchange = async (e) => {
 };
 
 if (DATA) {
+  if (OOD) {
+    document.querySelector("h1").textContent = "Kiểm định nhãn";
+    const sel = document.getElementById("source");
+    sel.hidden = false;
+    sel.innerHTML = `<option value="SHEL5K">SHEL5K · ${DATA.items.length} ảnh kiểm định</option>`
+      + OOD.sets.map((s) => `<option value="${h(s.id)}">${h(s.id)} · ${s.images} ảnh ngoài miền</option>`).join("");
+    sel.onchange = () => {
+      source = sel.value; currentSet = "random"; idx = 0;
+      document.body.classList.toggle("ood", isOOD());
+      buildTabs(); buildLegend();
+      if (isOOD()) renderHow();
+      render();
+    };
+    const g = OOD.guide;
+    document.getElementById("oodGuide").innerHTML = `<p class="muted">${g.intro}</p>`
+      + g.groups.map((x) => `<p class="crit-title">${h(x.title)}</p><ul style="list-style:none;padding-left:0">${x.items.map((i) => `<li>${i}</li>`).join("")}</ul>`).join("");
+  }
+  buildTabs();
   buildLegend();
   render();
 } else {

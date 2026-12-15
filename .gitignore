@@ -35,4 +35,5 @@ demo/.cert/
 CLAUDE.md
 docs/*.pdf
 docs/*.docx
+docs/*.pptx
 docs/report_builder/
