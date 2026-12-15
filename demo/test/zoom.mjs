@@ -11,6 +11,8 @@ const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chro
   `--user-data-dir=${mkdtempSync(tmpdir() + "/cdpz")}`, "about:blank"], { stdio: "ignore" });
 setTimeout(() => { console.log("hết giờ"); chrome.kill(); process.exit(2); }, 240000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// màn giới thiệu khóa app (#root inert) tới khi đóng hẳn: bấm bằng JS trước lúc đó thì không phần tử nào nhận được tiêu điểm
+const SPLASH_GONE = "!document.getElementById('splash')";
 let target; for (let i = 0; i < 50 && !target; i++) { await sleep(200); try { target = (await (await fetch("http://127.0.0.1:9362/json")).json()).find((t) => t.type === "page"); } catch {} }
 const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
 let id = 0, failed = 0; const pending = {}, errors = [];
@@ -51,6 +53,7 @@ await viewport(1440, 900, false);
 await send("Page.navigate", { url });
 await until(`[...document.querySelectorAll('.segmented button')].some((b) => /^Video$/.test(b.innerText))`);
 await until("!document.querySelector('.drophint')?.innerText.includes('Đang tải')");
+await until(SPLASH_GONE);
 await sleep(5000);
 await js(clickText(".segmented button", "/^Video$/")); await sleep(300);
 const { root } = (await send("DOM.getDocument", { depth: -1 })).result;
@@ -73,7 +76,7 @@ console.log(`máy tính: ${onDesk.map((s) => `${Math.round(s.w)}×${Math.round(s
 
 // 2. Điện thoại: màn ảnh có nút, bấm mở màn chi tiết, quay lại vẫn còn ảnh
 await viewport(414, 896, true);
-await send("Page.reload"); await sleep(1000); await until("!!document.querySelector('.thumb')");
+await send("Page.reload"); await sleep(1000); await until(SPLASH_GONE); await until("!!document.querySelector('.thumb')");
 await js("document.querySelector('.thumb').click()"); await until("!!document.querySelector('.rowbtn .crop')");
 await js("document.querySelector('.rowbtn').click()"); await until("!!document.querySelector('.detail img')");
 const label = await js("[...document.querySelectorAll('.meta .btn')].map((b) => b.innerText).join()");
@@ -106,7 +109,7 @@ await viewport(414, 896, true);
 // 4. Bố cục khi có 1 và 5 người vi phạm (bản ghi chép từ ảnh thật)
 const addCopy = (people) => js(`(async () => { const d = await ${db}; const all = await new Promise((r) => { const q = d.transaction("checks").objectStore("checks").getAll(); q.onsuccess = () => r(q.result); }); const x = all[0];
   await new Promise((r, j) => { const t = d.transaction("checks", "readwrite"); const { id, ...rest } = x; t.objectStore("checks").add({ ...rest, people: ${JSON.stringify(people)} }); t.oncomplete = r; t.onerror = j; }); })()`);
-const open = async () => { await send("Page.reload"); await sleep(1000); await until("!!document.querySelector('.thumb')"); await js("document.querySelector('.thumb').click()"); await until("!!document.querySelector('.rowbtn .crop')");
+const open = async () => { await send("Page.reload"); await sleep(1000); await until(SPLASH_GONE); await until("!!document.querySelector('.thumb')"); await js("document.querySelector('.thumb').click()"); await until("!!document.querySelector('.rowbtn .crop')");
   await js("document.querySelector('.rowbtn').click()"); await until("!!document.querySelector('.detail img')"); await js(clickText(".meta .btn", "/Xem chi tiết/")); await until("!!document.querySelector('.zoomscreen .zoomimg')"); };
 const first = violators(rec.people)[0];
 await addCopy([first]); await open();
