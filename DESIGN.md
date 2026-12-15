@@ -280,7 +280,7 @@ The world replaced an earlier drafting-sheet direction ("Bản vẽ thi công") 
 - Two signal colours with fixed meaning: orange = no hard hat, green = hard hat, always paired with a glyph ("!" / ✓) or words.
 - Glass (blurred black) for anything floating over the image.
 - iOS grouped lists with paired light/dark tokens for every non-camera screen.
-- Capability decides the device, not the user agent: no touch screen = desktop (ẢNH and VIDEO only, drop and paste); ≥ 900px landscape = viewfinder plus dark panel.
+- Capability decides the device, not the user agent: no touch screen = desktop (opens on ẢNH, drop and paste; TRỰC TIẾP uses the webcam); ≥ 900px landscape = viewfinder plus dark panel.
 
 ## Colors
 
@@ -340,7 +340,7 @@ A black-and-white camera shell with two semantic signal colours and the iOS syst
 
 The app fills the viewport (100dvh, no width cap); layout is chosen by two independent tests.
 
-**Device rule.** A device with no touch screen (`navigator.maxTouchPoints === 0`) is a desktop: the modes are ẢNH and VIDEO only, the default is ẢNH, and image or video files can be dropped anywhere on the camera screen or pasted (⌘V on Apple platforms, Ctrl+V elsewhere); a dropped or pasted file switches to the matching mode. Touch devices (iPhone, iPad) keep all three modes and open on TRỰC TIẾP. The user agent is never used for this, because iPadOS Safari reports itself as a Mac.
+**Device rule.** A device with no touch screen (`navigator.maxTouchPoints === 0`) is a desktop: the default is ẢNH, TRỰC TIẾP uses the webcam (no orientation sensor, so no frame rotation and no turn metric; the secondary button "Đổi camera" appears only with two or more cameras and steps through them by device id), and image or video files can be dropped anywhere on the camera screen or pasted (⌘V on Apple platforms, Ctrl+V elsewhere); a dropped or pasted file switches to the matching mode. Touch devices (iPhone, iPad) open on TRỰC TIẾP. The user agent is never used for this, because iPadOS Safari reports itself as a Mac.
 
 **Width rule.** `(min-width: 900px) and (orientation: landscape)` (desktop, iPad landscape) switches the camera screen to two columns: the viewfinder (`minmax(0, 1fr)`, 24px inner padding) on the left and the dark panel (`clamp(340px, 28vw, 400px)`) on the right. The panel is a scrolling flex column with a 12px gap, 24px sides, safe-area top + 16px and bottom + 24px; its children never shrink. Narrower or portrait viewports (iPhone, iPad portrait) use the phone layout below at full width.
 
@@ -384,7 +384,7 @@ Camera-app record control. 78px circle with a 4px white ring and a 62px inner di
 - **Active:** inner shape scales to 0.9 (120ms). **Disabled:** 50% opacity (while the camera is opening).
 
 ### Mode Row
-Phone layout only (the wide panel uses the segmented control). Three text buttons, 13px/600 uppercase, white at 82%, 44px tall, 20px apart; the active mode (`aria-pressed`) turns mode yellow. On a desktop narrower than the wide breakpoint the row shows only ẢNH and VIDEO. Switching mode remounts the mode (camera off, video stopped, tracker reset).
+Phone layout only (the wide panel uses the segmented control). Three text buttons, 13px/600 uppercase, white at 82%, 44px tall, 20px apart; the active mode (`aria-pressed`) turns mode yellow. Switching mode remounts the mode (camera off, video stopped, tracker reset).
 
 ### Last-Violation Thumbnail
 52px rounded square (10px) on #1c1c1e showing a square crop of the newest violator, cut from the saved image by background-position. The unseen count sits top-right in a violation-ink 22px pill with a black cut-out ring. With motion allowed, a new crop pops in (scale 0.4 → 1.12 → 1, 420ms). Empty: a stack glyph at 65% white. Opens the history.
@@ -411,9 +411,9 @@ Glass capsule (same material as the verdict capsule, 16px radius, 7px 14px paddi
 ### Wide Panel (≥ 900px landscape)
 Dark iOS side column beside the viewfinder (panel-bg, white text, secondary label-secondary-dark, tint tint-dark). Top to bottom:
 - **Header:** "HelmetCheck" in 17px bold (browser `<b>` weight, 700) left, a plain 44px info button right (white glyph, no fill).
-- **Segmented control:** iOS segmented control with the device's modes (ẢNH/VIDEO on desktop, three on iPad); 3px track inset, 38px segments, the selected one segment-selected with the segment lift and 600 weight; background change 200ms.
+- **Segmented control:** iOS segmented control with the three modes; 3px track inset, 38px segments, the selected one segment-selected with the segment lift and 600 weight; background change 200ms.
 - **Verdict:** 14px signal dot plus the full sentence in Verdict Title. Below it, the same three numbers as the phone metrics bar as a row of equal tiles (panel-cell, 14px radius, 10px 12px padding, 8px gap): the value in 22px/700 on top, the label in 13px secondary under it ("người", "lệch hướng", "ms mỗi khung", or "ms xử lý ảnh" for a photo; the time tile shows the bare number so a slow device's "1024" still fits one line); the heading tile only in live camera. Without a result the dot and tiles are omitted and the mode title and hint stand in. `aria-live="polite"`.
-- **Buttons:** full-width 50px pills, 17px/600 white text after a 24px icon: primary (tint-dark) for the shutter's action ("Chọn ảnh", "Phát và phân tích", "Mở camera"), danger (record red) while running ("Tạm dừng", "Tắt camera"), gray (gray-fill) for the secondary action ("Bỏ ảnh này", "Bỏ video này", "Đổi camera trước / sau"). Disabled at 50% opacity. On desktop with media loaded and nothing running, a centred 13px note follows: "hoặc kéo thả, dán (⌘V) ảnh / video khác vào trang".
+- **Buttons:** full-width 50px pills, 17px/600 white text after a 24px icon: primary (tint-dark) for the shutter's action ("Chọn ảnh", "Phát và phân tích", "Mở camera"), danger (record red) while running ("Tạm dừng", "Tắt camera"), gray (gray-fill) for the secondary action ("Bỏ ảnh này", "Bỏ video này", "Đổi camera trước / sau", "Đổi camera" on desktop). Disabled at 50% opacity. On desktop in ẢNH or VIDEO with media loaded and nothing running, a centred 13px note follows: "hoặc kéo thả, dán (⌘V) ảnh / video khác vào trang".
 - **People list** ("NGƯỜI PHÁT HIỆN" section header, only when people are found): a dark grouped list (panel-cell, 14px radius, separators inset 64px). Up to 5 violator rows in stable tracker order; each row is a 60px button with a 40px crop of that person (from the photo, or redrawn from the current video/camera frame) ringed in violation orange, falling back to a violation-ink mini badge with "!" when no crop source exists; title "Không đội mũ" in violation-text-dark, confidence below in 13px. A selected person outside the first five replaces the fifth row. Beyond five, one static row "và N người không đội mũ khác" / "xem khung trên ảnh". Helmet wearers collapse into one static row: helmet-ink mini badge with ✓, "N người đội mũ" in white, confidence range ("86%–94%") below. The selected row takes the focus wash.
 - **Recent history** ("LỊCH SỬ GẦN ĐÂY" header with a tint "Xem tất cả" link): a four-column grid of square crops (12px radius, gray-fill placeholder, orange inset crop ring) with the 12px time underneath; each opens that record's detail.
 

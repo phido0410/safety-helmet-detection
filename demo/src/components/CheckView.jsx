@@ -11,11 +11,13 @@ import { useWide } from "../lib/wide.js";
 
 const CAPTURE_EVERY_MS = 3000;  // video/camera: hai ảnh cách nhau ít nhất 3 giây, chặn chụp liên tục khi tracker mất dấu (camera rung)
 const FRAME_MAX_SIDE = 1280;    // khung hình được chép ra canvas cỡ này: vừa để phân tích, vừa là ảnh lưu
-const camera = (facing) => ({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-// Máy không có màn cảm ứng (máy tính) chỉ có Ảnh, Video; iPhone, iPad có thêm Trực tiếp. Nhận theo khả năng, không theo tên trình
-// duyệt (Safari trên iPad tự xưng là Mac).
+// điện thoại chọn camera trước / sau theo facingMode; máy tính chọn theo deviceId (webcam không có hướng trước / sau)
+const camera = (facing, deviceId) => ({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : facing ? { facingMode: facing } : {}),
+  width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+// Máy không có màn cảm ứng (máy tính): mặc định Ảnh, kéo thả / dán tệp, camera trực tiếp là webcam (không cảm biến hướng). iPhone,
+// iPad mặc định Trực tiếp. Nhận theo khả năng, không theo tên trình duyệt (Safari trên iPad tự xưng là Mac).
 const DESKTOP = navigator.maxTouchPoints === 0;
-const MODES = [["photo", "Ảnh"], ["video", "Video"], ["live", "Trực tiếp"]].filter(([id]) => !DESKTOP || id !== "live");
+const MODES = [["photo", "Ảnh"], ["video", "Video"], ["live", "Trực tiếp"]];
 const ms = (v) => (v ? `${Math.round(v)} ms` : "–");
 const fps = (v) => (v ? `${v.toFixed(1).replace(".", ",")} khung/s` : "–");
 // Thông số trên màn hình chính (thanh dưới khung ngắm; ô số ở bảng bên phải màn rộng): số người, lệch hướng camera so với ảnh vừa
@@ -170,7 +172,7 @@ function WidePanel({ chrome, people, verdict, title, metrics, hint, shutter, sec
       <button type="button" className={`btn ${shutter.kind === "stop" ? "danger" : "primary"}`} onClick={shutter.onPress} disabled={shutter.disabled}>
         {Icon && <Icon />}{shutter.label}</button>
       {secondary && <button type="button" className="btn gray" onClick={secondary.onPress}>{Icon2 && <Icon2 />}{secondary.label}</button>}
-      {DESKTOP && hasMedia && shutter.kind !== "stop" && <p className="note">hoặc kéo thả, dán ({PASTE_KEY}) ảnh / video khác vào trang</p>}
+      {DESKTOP && hasMedia && mode !== "live" && shutter.kind !== "stop" && <p className="note">hoặc kéo thả, dán ({PASTE_KEY}) ảnh / video khác vào trang</p>}
       {people.length > 0 && <>
         <h3>Người phát hiện</h3>
         <ul className="dark group people">
@@ -340,33 +342,41 @@ function VideoRun({ url, model, onSaved, chrome, onPick, onClear }) {
 
 function cameraError(err) {
   if (!navigator.mediaDevices) return "Trình duyệt không cho dùng camera ở trang này (cần mở bằng HTTPS).";
-  if (err?.name === "NotAllowedError") return "Chưa được cấp quyền camera. Cho phép camera cho trang này trong cài đặt Safari rồi thử lại.";
+  if (err?.name === "NotAllowedError") return "Chưa được cấp quyền camera. Cho phép camera cho trang này trong cài đặt trình duyệt rồi thử lại.";
   if (err?.name === "NotFoundError") return "Không tìm thấy camera trên máy này.";
+  if (err?.name === "NotReadableError") return "Camera đang được ứng dụng khác dùng. Tắt ứng dụng đó rồi thử lại.";
   return `Không mở được camera: ${err?.message ?? err}`;
 }
 
 // Camera trực tiếp: nút đỏ mở camera, nút vuông tắt. Chỉ phân tích khi đang ở màn Kiểm tra và trang đang hiện (đỡ nóng máy, tốn pin).
+// Máy tính: webcam đứng yên, không có cảm biến hướng nên không xoay khung, không đo lệch hướng; có từ 2 camera thì nút đổi camera
+// chuyển lần lượt qua từng camera.
 function LiveMode({ model, onSaved, chrome, active }) {
-  const [facing, setFacing] = useState("environment");
+  const [facing, setFacing] = useState(DESKTOP ? null : "environment");
+  const [device, setDevice] = useState(null), [cams, setCams] = useState([]);  // máy tính: camera đang dùng, mọi camera
   const orient = useRef(null), facingNow = useRef(facing);
   facingNow.current = facing;
-  const a = useAnalysis(model, { onSaved, onFailed: () => chrome.notify(SAVE_FAILED) }, "Camera", () => orient.current?.get(facingNow.current) ?? 0,
-    () => orient.current?.view());
+  const a = useAnalysis(model, { onSaved, onFailed: () => chrome.notify(SAVE_FAILED) }, "Camera",
+    DESKTOP ? undefined : () => orient.current?.get(facingNow.current) ?? 0, DESKTOP ? undefined : () => orient.current?.view());
   const [cam, setCam] = useState("off");  // off | opening | on | error
   const [error, setError] = useState(null);
   const stream = useRef(null), opening = useRef(0);
   const stopStream = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
 
-  async function open(face) {
+  async function open(face, dev) {
     const g = ++opening.current;
     setCam("opening");
     try {
       stopStream();
-      const s = await navigator.mediaDevices.getUserMedia(camera(face));
+      const s = await navigator.mediaDevices.getUserMedia(camera(face, dev));
       if (g !== opening.current) return s.getTracks().forEach((t) => t.stop());  // đã bấm tắt trong lúc chờ quyền camera
       stream.current = s;
       a.video.current.srcObject = s;
       await a.video.current.play();
+      if (DESKTOP) {  // danh sách camera chỉ có deviceId sau khi được cấp quyền
+        setDevice(s.getVideoTracks()[0].getSettings().deviceId);
+        setCams((await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput").map((d) => d.deviceId));
+      }
       setCam("on");
     } catch (err) {
       if (g !== opening.current) return;
@@ -388,27 +398,35 @@ function LiveMode({ model, onSaved, chrome, active }) {
   }, [cam, active]);
 
   const flip = () => {
+    a.reset();
+    if (DESKTOP) {
+      const next = cams[(cams.indexOf(device) + 1) % cams.length];
+      setDevice(next);
+      if (cam === "on") open(null, next);
+      return;
+    }
     const f = facing === "environment" ? "user" : "environment";
     setFacing(f);
-    a.reset();
     if (cam === "on") open(f);
   };
   const shutter = cam === "on" ? { kind: "stop", icon: "stop", label: "Tắt camera", onPress: close }
     // cảm biến hướng phải xin quyền ngay trong lần bấm này (iOS); có rồi thì dùng tiếp
     : { kind: "rec", icon: "camera", label: cam === "opening" ? "Đang mở camera" : "Mở camera", disabled: cam === "opening",
-      onPress: () => { orient.current ??= watchOrientation(); open(facing); } };
+      onPress: () => { if (!DESKTOP) orient.current ??= watchOrientation(); open(facing, device); } };
   return (
     <Screen chrome={chrome} live rule shutter={shutter} title="Camera đang tắt"
       people={cam === "on" ? a.live.people : []}
       verdict={cam === "on" ? (a.live.t ? verdictOf(a.live.people, a.live.bad) : { tone: "none", text: "Đang phân tích…", long: "Đang phân tích…" }) : null}
       metrics={cam === "on" && a.live.t ? metricsOf(a.live.people, a.live.took, a.live.turn) : null}
       hint={cam === "error" ? error : cam === "off" ? (chrome.wide ? "Bấm Mở camera để bắt đầu" : "Bấm nút đỏ để mở camera") : null}
-      media={{ width: a.dims?.width ?? 9, height: a.dims?.height ?? 16,
+      media={{ width: a.dims?.width ?? (DESKTOP ? 16 : 9), height: a.dims?.height ?? (DESKTOP ? 9 : 16),
         node: <video ref={a.video} className="camfeed" playsInline muted autoPlay onLoadedMetadata={a.fit} onResize={a.fit} /> }}
-      secondary={{ icon: "flip", label: "Đổi camera trước / sau", onPress: flip }}
+      secondary={!DESKTOP ? { icon: "flip", label: "Đổi camera trước / sau", onPress: flip }
+        : cams.length > 1 ? { icon: "flip", label: "Đổi camera", onPress: flip } : null}
       cropSrc={cam === "on" && a.frame.current ? { canvas: a.frame.current, t: a.live.t } : null}
-      stats={[...baseStats(model), ["Xử lý một khung", ms(a.live.took)], ["Tốc độ", fps(a.live.fps)], ["Xoay khung theo hướng cầm máy", `${a.live.rot ?? 0}°`],
-        ["Lệch hướng so với ảnh vừa lưu", a.live.turn != null ? deg(a.live.turn) : a.live.sensor ? "chưa lưu ảnh" : "không có cảm biến"],
+      stats={[...baseStats(model), ["Xử lý một khung", ms(a.live.took)], ["Tốc độ", fps(a.live.fps)],
+        ...(DESKTOP ? [] : [["Xoay khung theo hướng cầm máy", `${a.live.rot ?? 0}°`],
+          ["Lệch hướng so với ảnh vừa lưu", a.live.turn != null ? deg(a.live.turn) : a.live.sensor ? "chưa lưu ảnh" : "không có cảm biến"]]),
         ["Đã lưu", `${a.live.saved} ảnh`]]} />
   );
 }
